@@ -1,0 +1,14 @@
+# Each key is an event that can be ingested with:  uv run python scripts/ingest.py <key>
+# Names are matched against the OpenWEC API (case-insensitive, exact then substring).
+wec_2025_spa_race:
+  series: WEC
+  year: 2025
+  event: SPA FRANCORCHAMPS
+  session: Race
+  # Lap data is fetched for every car in these classes (one request per car).
+  classes: [LMGT3]
+  # Focus cars are discovered from the results, never hard-coded by number.
+  # A car matches when every given field contains the text (case-insensitive).
+  focus:
+    team: TF Sport
+    vehicle: Corvette
