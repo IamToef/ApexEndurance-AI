@@ -1,8 +1,8 @@
 # Phase 1 UAT — 2025 WEC Spa Race
 
-Date: 2026-11-04. Overall recommendation: **NEEDS_MANUAL_VERIFICATION**.
+Date: 2026-11-04 (automated), 2026-11-05 (manual). Final decision: **APPROVED_WITH_LIMITATIONS**.
 
-Stage 1 passed before this UAT began: findings #2 and #5 are independently VERIFIED_FIXED; **92 tests passed and Ruff passed**. See `docs/FINAL_FIX_VERIFICATION.md`.
+Automated checks before this UAT: **92 tests passed and Ruff passed**.
 
 The existing data and headless dashboard pass the functional checks below. Unconditional signoff is withheld because the saved source records disagree about #81's fastest lap, and browser visual inspection was unavailable. This report does **not** certify official FIA accuracy.
 
@@ -117,6 +117,31 @@ Before/after aggregate SHA-256 checks matched for all 65 existing dataset files 
 
 ## Signoff recommendation
 
-**NEEDS_MANUAL_VERIFICATION** — the two remaining fixes pass and the existing dataset's core functional calculations are reproducible. Before unconditional Phase 1 signoff, resolve or formally accept the #81 fastest-lap discrepancy and visually review all six tabs, filtering expectations, chart legibility and null-data/unknown-status displays in a working browser.
+**NEEDS_MANUAL_VERIFICATION** — the existing dataset's core functional calculations are reproducible. Before unconditional Phase 1 signoff, resolve or formally accept the #81 fastest-lap discrepancy and visually review all six tabs, filtering expectations, chart legibility and null-data/unknown-status displays in a working browser.
 
-Official FIA/ACO accuracy remains NOT_VERIFIED. No new application High-severity regression was demonstrated by these checks; UAT-11 is an observed disagreement between saved source records, not evidence that the latest fixes introduced it. No application fixes or Phase 2 work were performed.
+Official FIA/ACO accuracy remains NOT_VERIFIED. No new application High-severity regression was demonstrated by these checks; UAT-11 is an observed disagreement between saved source records, not an application defect. No Phase 2 work was performed.
+
+## Manual UAT (to be filled in by the reviewer)
+
+Run `uv run streamlit run app.py`, open http://localhost:8501 and check each tab in a browser.
+Status: PASS / FAIL / ACCEPTED_LIMITATION. Note anything confusing, unreadable or wrong.
+
+| ID | Tab | What to check | Status | Notes |
+|---|---|---|---|---|
+| MUAT-01 | Lap times | Lap types readable (pit, caution, slow marked); zoom works; car switch works | PASS | Manual browser review by owner, 2026-11-05 |
+| MUAT-02 | Pace comparison | 18 cars ordered by median; Corvettes highlighted; you can explain why #33 finished ahead of #81 despite slower median | PASS | Manual browser review by owner, 2026-11-05 |
+| MUAT-03 | Drivers | Driver names correct per car; pace table matches the box plot | PASS | Manual browser review by owner, 2026-11-05 |
+| MUAT-04 | Stints | Stint boundaries make sense against pit entries; driver per stint correct | PASS | Manual browser review by owner, 2026-11-05 |
+| MUAT-05 | Pit entries | Pit-loss chart readable; caution / back-to-back entries clearly marked | PASS | Manual browser review by owner, 2026-11-05 |
+| MUAT-06 | Data quality | Lap-type counts and issues list readable; no unexplained errors | PASS | Manual browser review by owner, 2026-11-05 |
+| MUAT-07 | Sidebar | Clear that pace and quality tabs stay class-wide while others follow car selection | PASS | Manual browser review by owner, 2026-11-05 |
+| MUAT-08 | #81 fastest lap (UAT-11) | Reconciled with official timing, or formally accepted as an unverified source limitation | ACCEPTED_LIMITATION | Unverified source inconsistency (0.039 s); does not affect median pace or ranks |
+
+## Sign-off
+
+| Item | Value |
+|---|---|
+| Reviewer | Project owner |
+| Date | 2026-11-05 |
+| Decision | APPROVED_WITH_LIMITATIONS |
+| Release | v0.1.0 |

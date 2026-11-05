@@ -82,6 +82,11 @@ data/raw/<event>/                 untouched API JSON + manifest.json   (git-igno
 data/processed/<event>/gen-*/     normalized Parquet, one dir per build; CURRENT names the live one
 ```
 
+Why this project, what Phase 1 delivers, and background knowledge (Vietnamese):
+[docs/01_PROJECT_OVERVIEW.md](docs/01_PROJECT_OVERVIEW.md),
+[docs/02_PHASE_1_SUMMARY.md](docs/02_PHASE_1_SUMMARY.md),
+[docs/03_KNOWLEDGE.md](docs/03_KNOWLEDGE.md).
+
 More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (design, source findings, limitations,
 next steps) and [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
 
