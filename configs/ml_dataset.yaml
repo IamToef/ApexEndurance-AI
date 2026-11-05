@@ -1,0 +1,10 @@
+# ML dataset (Phase 2.1).  Build:  uv run python scripts/build_ml_dataset.py
+# Each event must already be published by scripts/ingest.py. Splits are by whole event and
+# must be chronological: every validation event after every train event, test after both.
+# The test event is reserved: never tune or select models on it.
+version: v2
+events:
+  wec_2024_imola_race: train
+  wec_2024_spa_race: train
+  wec_2025_imola_race: validation
+  wec_2025_spa_race: test

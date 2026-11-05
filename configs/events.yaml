@@ -12,3 +12,28 @@ wec_2025_spa_race:
   focus:
     team: TF Sport
     vehicle: Corvette
+
+# Phase 2.1 pilot events (ids verified with scripts/discover_events.py on 2026-11-05).
+wec_2024_imola_race:
+  series: WEC
+  year: 2024
+  event: IMOLA
+  session: Race
+  classes: [LMGT3]
+  focus: {team: TF Sport, vehicle: Corvette}
+
+wec_2024_spa_race:
+  series: WEC
+  year: 2024
+  event: SPA FRANCORCHAMPS
+  session: Race
+  classes: [LMGT3]
+  focus: {team: TF Sport, vehicle: Corvette}
+
+wec_2025_imola_race:
+  series: WEC
+  year: 2025
+  event: IMOLA
+  session: Race
+  classes: [LMGT3]
+  focus: {team: TF Sport, vehicle: Corvette}

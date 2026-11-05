@@ -55,6 +55,11 @@ def parse_time_of_day(text) -> float | None:
     return s if s is not None and s < 86400 else None
 
 
+def norm_name(name) -> str | None:
+    """Case/space-insensitive driver name; the source writes 'Charlie EASTWOOD' and 'Charlie Eastwood'."""
+    return " ".join(name.casefold().split()) or None if isinstance(name, str) else None
+
+
 def _issue(issues, car, lap, check, severity, detail):
     issues.append({"car_number": car, "lap_number": lap, "check": check,
                    "severity": severity, "detail": detail})
@@ -118,10 +123,15 @@ def validate_laps(rows: list, issues: list) -> pd.DataFrame:
     dup = df.duplicated(["car_number", "lap_number"], keep="first")
     for _, r in df[dup].iterrows():
         first = df[(df.car_number == r.car_number) & (df.lap_number == r.lap_number)].iloc[0]
-        same = first.equals(r)
+        # Driver identity is compared normalized, as everywhere else: a casing-only difference
+        # is the same record. Any other difference stays a conflict (warning).
+        same = (first.drop("driver_name").equals(r.drop("driver_name"))
+                and norm_name(first.driver_name) == norm_name(r.driver_name))
+        detail = ("identical duplicate dropped" if first.equals(r) else
+                  "duplicate dropped; differs only in driver-name casing/spacing" if same else
+                  "conflicting duplicate; kept first")
         _issue(issues, r.car_number, int(r.lap_number), "duplicate_lap",
-               "info" if same else "warning",
-               "identical duplicate dropped" if same else "conflicting duplicate; kept first")
+               "info" if same else "warning", detail)
     return df[~dup].sort_values(["car_number", "lap_number"]).reset_index(drop=True)
 
 
@@ -263,7 +273,13 @@ def build_tables(raw_dir: Path, event_key: str, ev: dict) -> dict[str, pd.DataFr
                             "slot": d.get("slot"), "first_name": d.get("first_name"),
                             "last_name": d.get("last_name"), "full_name": full,
                             "country": d.get("country")})
-    entries, drivers, results = map(pd.DataFrame, (entries, drivers, results))
+    entries, results = pd.DataFrame(entries), pd.DataFrame(results)
+    # Some sources (e.g. WEC 2024 Spa) list no drivers at all; keep the schema anyway.
+    drivers = pd.DataFrame(drivers, columns=["car_number", "driver_id", "slot", "first_name",
+                                             "last_name", "full_name", "country"])
+    if drivers.empty:
+        _issue(issues, None, None, "drivers_unavailable", "warning",
+               "classification lists no drivers; lap driver names cannot be linked to ids")
     if not entries.is_focus.any():
         _issue(issues, None, None, "no_focus_cars", "error", f"no entry matches {focus}")
 
@@ -295,8 +311,8 @@ def build_tables(raw_dir: Path, event_key: str, ev: dict) -> dict[str, pd.DataFr
 
     if not laps.empty:
         # Link lap driver names to result driver ids (source casing differs, e.g. "EASTWOOD").
-        key = drivers.assign(k=drivers.full_name.str.casefold().str.split().str.join(" "))
-        laps["k"] = laps.driver_name.fillna("").str.casefold().str.split().str.join(" ")
+        key = drivers.assign(k=drivers.full_name.map(norm_name))
+        laps["k"] = laps.driver_name.map(norm_name)
         laps = laps.merge(key[["car_number", "k", "driver_id"]], on=["car_number", "k"],
                           how="left").drop(columns="k")
         for (car, name), _ in laps[laps.driver_id.isna()].groupby(["car_number", "driver_name"]):

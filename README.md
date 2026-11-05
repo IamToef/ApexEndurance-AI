@@ -49,6 +49,19 @@ uv run pytest
 uv run ruff check .
 ```
 
+## Phase 2.1 — ML dataset (no model training)
+
+```bash
+uv run python scripts/discover_events.py                     # list WEC race sessions (read-only)
+uv run python scripts/ingest.py wec_2024_imola_race wec_2024_spa_race wec_2025_imola_race --skip-existing
+uv run python scripts/build_ml_dataset.py                    # -> data/ml/v1/{samples.parquet,manifest.json,splits.json}
+```
+
+Events and their train/validation/test split are in [configs/ml_dataset.yaml](configs/ml_dataset.yaml).
+See [docs/PHASE_2_1_IMPLEMENTATION_REPORT.md](docs/PHASE_2_1_IMPLEMENTATION_REPORT.md),
+[docs/ML_DATA_DICTIONARY.md](docs/ML_DATA_DICTIONARY.md) and
+[docs/ML_DATA_AVAILABILITY.md](docs/ML_DATA_AVAILABILITY.md).
+
 ## Add another event or car
 
 Add an entry to [configs/events.yaml](configs/events.yaml). Names are matched against the API

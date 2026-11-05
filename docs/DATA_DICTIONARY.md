@@ -98,7 +98,8 @@ in the source. Kept only to cross-check our stint split.
 | severity | `error` (data unusable / requirement failed), `warning` (needs a look), `info` (expected, explained) |
 | detail | human-readable |
 
-Checks: `malformed_record`, `invalid_time`, `duplicate_lap`, `missing_laps`, `null_<field>`,
+Checks: `malformed_record`, `invalid_time`, `duplicate_lap` (`info` when the copies are equal
+after normalizing driver-name case/spacing, `warning` for any other difference), `missing_laps`, `null_<field>`,
 `sector_sum_mismatch`, `unparsed_elapsed`, `elapsed_inconsistent` (elapsed step ≠ lap time by
 >0.05 s), `elapsed_not_monotonic`, `time_of_day_not_monotonic`, `pit_marker_mismatch`,
 `slow_unexplained`, `driver_unmatched`, `lap_count_mismatch` (vs classification),
@@ -106,7 +107,8 @@ Checks: `malformed_record`, `invalid_time`, `duplicate_lap`, `missing_laps`, `nu
 `invalid_field` (non-string text, non-boolean flag set to null), `pit_flag_unknown`,
 `timing_unavailable` / `timing_empty` (a car of a configured class has no valid lap file / an
 empty one: `error` if the classification shows laps, `info` for a zero-lap entry),
-`source_stints_unavailable`, `race_control_unavailable`.
+`source_stints_unavailable`, `race_control_unavailable`, `drivers_unavailable` (the
+classification lists no drivers, so lap drivers have no id).
 
 ## Analytics outputs (computed on demand, `apex.analytics.metrics`)
 

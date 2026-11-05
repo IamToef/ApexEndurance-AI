@@ -96,6 +96,19 @@ def test_duplicates_are_dropped_once_and_logged():
     assert sorted(i["severity"] for i in issues if i["check"] == "duplicate_lap") == ["info", "warning"]
 
 
+def test_duplicate_differing_only_in_driver_casing_is_not_a_conflict():
+    """Phase 2.1 review #2: WEC 2024 #777 serves every lap twice, 'Clément Mateu' / 'Clément MATEU'."""
+    rows = copy.deepcopy(CAR2)
+    casing = dict(rows[2], driver_name="  cy   CHARLIE ")
+    other_driver = dict(rows[3], driver_name="Dee DELTA")  # a real identity conflict
+    issues = []
+    df = validate_laps(rows + [casing, other_driver], issues)
+    dup = {i["lap_number"]: (i["severity"], i["detail"]) for i in issues if i["check"] == "duplicate_lap"}
+    assert dup[3] == ("info", "duplicate dropped; differs only in driver-name casing/spacing")
+    assert dup[4] == ("warning", "conflicting duplicate; kept first")
+    assert len(df) == 10 and df.set_index("lap_number").driver_name[3] == "Cy Charlie"
+
+
 def test_missing_out_lap_keeps_the_observed_pit_boundary():
     """Finding #4: in-lap 5 observed, out-lap 6 missing from the data."""
     rows = [r for r in CAR1 if r["lap_number"] != 6]
