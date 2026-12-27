@@ -139,7 +139,8 @@ def test_manifest_records_source_environment_and_raw_identity(two_events):
     assert p["raw_manifest_sha256"]["old"] == hashlib.sha256(raw.read_bytes()).hexdigest()
 
 
-@pytest.mark.parametrize("damage", ["corrupt_value", "drop_samples", "edit_splits", "edit_manifest"])
+@pytest.mark.parametrize("damage", ["corrupt_value", "drop_samples", "edit_splits", "edit_manifest",
+                                    "rename_column"])
 def test_existing_output_is_verified_before_being_accepted(two_events, damage):
     """Review #4: a no-op rebuild must not vouch for modified or missing files."""
     tmp_path, cfg = two_events
@@ -148,6 +149,9 @@ def test_existing_output_is_verified_before_being_accepted(two_events, damage):
         s = pd.read_parquet(out / "samples.parquet")
         s.loc[0, "last_lap_s"] = 123456
         s.to_parquet(out / "samples.parquet", index=False)
+    elif damage == "rename_column":  # same values, so the content hash cannot see it
+        s = pd.read_parquet(out / "samples.parquet")
+        s.rename(columns={"last_lap_s": "lap_s"}).to_parquet(out / "samples.parquet", index=False)
     elif damage == "drop_samples":
         (out / "samples.parquet").unlink()
     else:

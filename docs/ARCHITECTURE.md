@@ -15,6 +15,14 @@ processing/normalize.py ──► data/processed/<event>/gen-*/*.parquet  (CURRE
         │
         ▼
 app.py (Streamlit) ── DuckDB reads Parquet ── analytics/metrics.py ── visualization/charts.py
+
+data/processed/<event>/ (the events in configs/ml_dataset.yaml)
+        │
+        ▼
+scripts/build_ml_dataset.py ──► ml/dataset.py + ml/build.py ──► data/ml/<version>/
+        │
+        ▼
+scripts/evaluate_model.py ──► ml/model.py ──► docs/results/phase_2_2_metrics.json
 ```
 
 Each layer only reads the layer before it from disk, so processing can be re-run offline
@@ -60,6 +68,27 @@ Each layer only reads the layer before it from disk, so processing can be re-run
   a stint still splits at an observed in-lap even if the out-lap is missing.
 - **Analytics on demand.** Stints, pit entries and pace tables are cheap pandas functions over
   `laps`, so only the normalized tables are stored.
+
+## Next-lap model (Phase 2.2)
+
+`src/apex/ml/model.py` reads an ML dataset, fits two candidates (`huber`, `hgb`) on each replay
+fold and scores them against two baselines: the median of the last 5 green laps (main) and the
+median of the current stint's green laps. `scripts/evaluate_model.py` is the CLI around it: it
+prints the tables and writes the metrics JSON. Columns are listed in
+[ML_DATA_DICTIONARY.md](ML_DATA_DICTIONARY.md), results in [benchmark.md](benchmark.md).
+
+- **Learns the difference from the main baseline**, so circuits with very different lap lengths
+  share one target scale.
+- **Inputs only from `FEATURE_COLUMNS`.** Identifiers and absolute clock values are left out.
+  Preprocessing is fitted on each fold's training rows only.
+- **Rules fixed before any model result:** candidates, hyperparameters, selection and conclusion
+  rules ([spec](specs/2026-12-27-mo-hinh-du-doan-vong.md), Vietnamese).
+- **Test event locked.** By default its rows are never loaded. `--run-final-test` scores it once
+  and is refused if the result file already exists.
+- **Refuses a dataset** whose column names or order, or manifest feature list, differ from the
+  code. It does not re-hash values; `build_ml_dataset.py` does that.
+
+No model file or per-lap prediction is saved, and the dashboard does not use the model.
 
 ## Phase 1A discovery (verified 2026-11-04 against the live API)
 

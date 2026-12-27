@@ -33,9 +33,10 @@ Built by `scripts/build_ml_dataset.py` from published Phase 1 generations. Code:
 - `environment`: Python and package versions (pandas, numpy, pyarrow, pyyaml, openwec).
 - `raw_manifest_sha256`: hash of each event's `data/raw/<event>/manifest.json` at build time.
 
-Rebuilding an existing version is accepted only after verifying it: all three files exist, the
-samples hash to the recorded `content_sha256`, `splits.json` matches, and every manifest field
-except `provenance.git` matches. Otherwise the build stops (bump `version`, or `--overwrite`).
+Rebuilding an existing version is accepted only after verifying it: all three files exist,
+`samples.parquet` has the columns of the current schema with the same names in the same order
+(the content hash ignores column names), the samples hash to the recorded `content_sha256`,
+`splits.json` matches, and every manifest field except `provenance.git` matches. Otherwise the build stops (bump `version`, or `--overwrite`).
 An event key whose source session is already listed under another key is refused.
 
 Versions: `v1` (first pilot build, kept unchanged) and `v2` (current; see

@@ -104,7 +104,10 @@ def verify_existing(out: Path, manifest: dict, splits: dict) -> list[str]:
         return [f"missing {missing}"]
     problems = []
     stored = json.loads((out / "manifest.json").read_text("utf-8"))
-    actual = content_hash(pd.read_parquet(out / "samples.parquet"))
+    samples = pd.read_parquet(out / "samples.parquet")
+    if list(samples.columns) != [*COLUMNS, "split"]:  # the content hash ignores column names
+        problems.append("samples.parquet columns differ from the current schema")
+    actual = content_hash(samples)
     if actual != stored.get("content_sha256"):
         problems.append("samples.parquet does not match the hash in its manifest (modified or corrupt)")
     if json.loads((out / "splits.json").read_text("utf-8")) != splits:

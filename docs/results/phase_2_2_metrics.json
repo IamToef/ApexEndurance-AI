@@ -1,0 +1,213 @@
+{
+ "dataset_version": "v2",
+ "content_sha256": "38fa721ad5dd080ec8e367f067a410b0df85d24326312ad575c38e5dd2ae79d3",
+ "seed": 42,
+ "bootstrap_samples": 2000,
+ "sklearn_version": "1.9.1",
+ "inputs": [
+  "last_lap_s",
+  "green_last3_median_s",
+  "green_last3_mean_s",
+  "green_last5_mean_s",
+  "green_car_median_s",
+  "green_driver_median_s",
+  "green_stint_median_s",
+  "green_stint_best_s",
+  "lap_in_stint",
+  "stint_number",
+  "green_laps_so_far",
+  "green_driver_laps",
+  "green_stint_laps",
+  "caution_laps_so_far",
+  "laps_since_caution",
+  "last_lap_type"
+ ],
+ "folds": [
+  {
+   "fold": 1,
+   "train": [
+    "wec_2024_imola_race"
+   ],
+   "evaluate": "wec_2024_spa_race",
+   "rows": {
+    "train": 2434,
+    "evaluate": 1449,
+    "dropped_train": 18,
+    "dropped_evaluate": 18
+   },
+   "missing_in_evaluate": {
+    "last_lap_s": 0,
+    "green_last3_median_s": 0,
+    "green_last3_mean_s": 0,
+    "green_last5_mean_s": 0,
+    "green_car_median_s": 0,
+    "green_driver_median_s": 32,
+    "green_stint_median_s": 91,
+    "green_stint_best_s": 91,
+    "lap_in_stint": 0,
+    "stint_number": 0,
+    "green_laps_so_far": 0,
+    "green_driver_laps": 0,
+    "green_stint_laps": 0,
+    "caution_laps_so_far": 0,
+    "laps_since_caution": 137,
+    "last_lap_type": 0
+   },
+   "baselines": {
+    "main": {
+     "mae_s": 2.8596318150448585,
+     "median_abs_error_s": 0.757000000000005,
+     "mae_without_slow_s": 1.2493492569002118
+    },
+    "stint": {
+     "mae_s": 2.753682194616977,
+     "median_abs_error_s": 0.8135000000000048,
+     "mae_without_slow_s": 1.1294002123142246
+    }
+   },
+   "models": {
+    "huber": {
+     "mae_s": 3.2707778410635746,
+     "median_abs_error_s": 1.4462587275442047,
+     "mae_without_slow_s": 1.6560199642358575,
+     "mae_ratio_to_main": 1.1437758608837783,
+     "vs": {
+      "main": {
+       "mae_gain_s": -0.4111460260187161,
+       "ci95_s": [
+        -0.49316437717081385,
+        -0.3247019193277951
+       ]
+      },
+      "stint": {
+       "mae_gain_s": -0.5170956464465974,
+       "ci95_s": [
+        -0.594991910681851,
+        -0.436846958827123
+       ]
+      }
+     }
+    },
+    "hgb": {
+     "mae_s": 2.7647320770522197,
+     "median_abs_error_s": 0.7308769854747084,
+     "mae_without_slow_s": 1.1569588852793515,
+     "mae_ratio_to_main": 0.9668140011964617,
+     "vs": {
+      "main": {
+       "mae_gain_s": 0.09489973799263884,
+       "ci95_s": [
+        0.05597858205204434,
+        0.1309211718479951
+       ]
+      },
+      "stint": {
+       "mae_gain_s": -0.01104988243524252,
+       "ci95_s": [
+        -0.05204946373854444,
+        0.03017941558155988
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "fold": 2,
+   "train": [
+    "wec_2024_imola_race",
+    "wec_2024_spa_race"
+   ],
+   "evaluate": "wec_2025_imola_race",
+   "rows": {
+    "train": 3883,
+    "evaluate": 2696,
+    "dropped_train": 36,
+    "dropped_evaluate": 18
+   },
+   "missing_in_evaluate": {
+    "last_lap_s": 0,
+    "green_last3_median_s": 0,
+    "green_last3_mean_s": 0,
+    "green_last5_mean_s": 0,
+    "green_car_median_s": 0,
+    "green_driver_median_s": 33,
+    "green_stint_median_s": 124,
+    "green_stint_best_s": 124,
+    "lap_in_stint": 0,
+    "stint_number": 0,
+    "green_laps_so_far": 0,
+    "green_driver_laps": 0,
+    "green_stint_laps": 0,
+    "caution_laps_so_far": 0,
+    "laps_since_caution": 306,
+    "last_lap_type": 0
+   },
+   "baselines": {
+    "main": {
+     "mae_s": 1.0125076038575667,
+     "median_abs_error_s": 0.37700000000000955,
+     "mae_without_slow_s": 0.5778326461769115
+    },
+    "stint": {
+     "mae_s": 1.0117307121661723,
+     "median_abs_error_s": 0.38450000000000273,
+     "mae_without_slow_s": 0.5889158545727138
+    }
+   },
+   "models": {
+    "huber": {
+     "mae_s": 1.1484991657449222,
+     "median_abs_error_s": 0.601147478590903,
+     "mae_without_slow_s": 0.7169440356996268,
+     "mae_ratio_to_main": 1.134311645037765,
+     "vs": {
+      "main": {
+       "mae_gain_s": -0.1359915618873555,
+       "ci95_s": [
+        -0.16961465564732953,
+        -0.10398288634029967
+       ]
+      },
+      "stint": {
+       "mae_gain_s": -0.1367684535787499,
+       "ci95_s": [
+        -0.17421918174368217,
+        -0.09314038397196102
+       ]
+      }
+     }
+    },
+    "hgb": {
+     "mae_s": 0.9894110851273223,
+     "median_abs_error_s": 0.38612073676475234,
+     "mae_without_slow_s": 0.5624429888902325,
+     "mae_ratio_to_main": 0.9771887947880603,
+     "vs": {
+      "main": {
+       "mae_gain_s": 0.02309651873024432,
+       "ci95_s": [
+        -0.0006697760248368013,
+        0.0475575441270475
+       ]
+      },
+      "stint": {
+       "mae_gain_s": 0.022319627038849932,
+       "ci95_s": [
+        -0.009492626319436814,
+        0.06938004834576159
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "selection_scores": {
+  "huber": 1.1390437529607715,
+  "hgb": 0.972001397992261
+ },
+ "selected": "hgb",
+ "conclusion": "Không thắng mốc",
+ "caveats": "Chỉ có 2 chặng chấm. Khoảng tin cậy chỉ phản ánh khác biệt giữa các xe trong một chặng, không phản ánh khác biệt giữa các chặng, và có thể hẹp hơn thực tế vì các xe cùng chịu một diễn biến đường đua."
+}
