@@ -1,11 +1,13 @@
-"""Phase 2.2 model evaluation on SYNTHETIC samples. Never reads data/ or writes docs/results/."""
+"""Model evaluation on SYNTHETIC samples. Never reads data/ or writes docs/results/."""
 
 import json
+import runpy
 
 import numpy as np
 import pandas as pd
 import pytest
 
+from apex.config import ROOT
 from apex.ml import model as m
 from apex.ml.build import make_splits
 from apex.ml.dataset import COLUMNS, FEATURE_COLUMNS
@@ -64,17 +66,19 @@ def test_default_run_never_loads_the_test_event(data_dir, tmp_path):
     assert set(m.load(data_dir)[0].event_key) == {"a", "b", "c"}
     report = m.run_folds(data_dir, tmp_path / "out")
     assert [f["evaluate"] for f in report["folds"]] == ["b", "c"]
-    assert [p.name for p in (tmp_path / "out").iterdir()] == ["phase_2_2_metrics.json"]
+    assert [p.name for p in (tmp_path / "out").iterdir()] == ["phase_2_3_metrics.json"]
     fold = report["folds"][0]
     # 38 laps x 4 cars, minus lap 13/26/39 (not eligible) and lap 2 (no anchor).
     assert fold["rows"] == {"train": 136, "evaluate": 136,
                             "dropped_train": 4, "dropped_evaluate": 4}
     assert fold["missing_in_evaluate"]["green_stint_median_s"] == 8  # laps 3 and 4
-    assert report["selected"] in m.CANDIDATES
+    assert report["selected"] == "hgb"
+    assert report["judging_events"] == ["b", "c"] and report["comparisons"] == 4
+    assert "b, c" in report["caveats"]
     assert len(fold["models"]["hgb"]["vs"]["stint"]["ci95_s"]) == 2
 
     m.run_folds(data_dir, tmp_path / "again")
-    name = "phase_2_2_metrics.json"
+    name = "phase_2_3_metrics.json"
     assert (tmp_path / "out" / name).read_bytes() == (tmp_path / "again" / name).read_bytes()
 
 
@@ -82,15 +86,14 @@ def test_final_test_is_written_once_then_refused(data_dir, tmp_path):
     report = m.run_final_test(data_dir, tmp_path)
     final = report["final_test"]
     assert final["train"] == ["a", "b", "c"] and final["evaluate"] == "d"
-    assert list(final["models"]) == [report["selected"]]
-    assert report["caveats"].startswith("Chỉ có 1 chặng chấm.")  # concluded on the test event only
+    assert list(final["models"]) == ["hgb"]
     # run_folds never loads the test event, so equality means its rows did not touch the choice.
     folds_only = m.run_folds(data_dir, tmp_path / "folds")
-    assert all(report[k] == folds_only[k] for k in ("folds", "selection_scores", "selected"))
-    written = (tmp_path / "phase_2_2_final_test.json").read_bytes()
+    assert report["folds"] == folds_only["folds"]
+    written = (tmp_path / "phase_2_3_final_test.json").read_bytes()
     with pytest.raises(FileExistsError):
         m.run_final_test(data_dir, tmp_path)
-    assert (tmp_path / "phase_2_2_final_test.json").read_bytes() == written
+    assert (tmp_path / "phase_2_3_final_test.json").read_bytes() == written
 
 
 @pytest.mark.parametrize("name", m.CANDIDATES)
@@ -178,19 +181,93 @@ def test_bootstrap_resamples_whole_cars():
     assert m.bootstrap_ci(np.r_[1.0, np.zeros(500)], cars)[1] < 0.02
 
 
-def test_conclusion_has_the_three_cases():
-    def cmp(gain, low):
-        return {"mae_gain_s": gain, "ci95_s": [low, gain + 1]}
+def cmp(gain, low):
+    return {"mae_gain_s": gain, "ci95_s": [low, gain + 1]}
 
+
+def fold(event, mae, main, stint, low=0.1):
+    """A scored fold where hgb has error `mae` against baselines with errors `main`, `stint`."""
+    vs = {k: cmp(base - mae, low if base > mae else -1) for k, base in
+          {"main": main, "stint": stint}.items()}
+    return {"evaluate": event, "models": {"hgb": {"mae_s": mae, "vs": vs}},
+            "baselines": {"main": {"mae_s": main}, "stint": {"mae_s": stint}}}
+
+
+def test_conclusion_has_the_three_cases():
     assert m.conclude([cmp(1, 0.1)] * 4) == "Thắng mốc trên các chặng đã chấm"
     assert m.conclude([cmp(1, 0.1)] * 3 + [cmp(1, -0.1)]) == "Nhỉnh hơn, chưa chắc"
     assert m.conclude([cmp(1, 0.1)] * 3 + [cmp(-0.1, -1)]) == "Không thắng mốc"
+    with pytest.raises(ValueError):  # all() of nothing would call it a win
+        m.conclude([])
     # Beating only the main baseline is not a win.
-    fold = {"models": {"hgb": {"vs": {"main": cmp(1, 0.1), "stint": cmp(-0.1, -1)}}}}
-    assert m._conclusion({"selected": "hgb"}, [fold])["conclusion"] == "Không thắng mốc"
+    assert m._conclusion([fold("e", 1.0, 1.1, 0.9)])["conclusion"] == "Không thắng mốc"
 
 
-def test_selection_prefers_huber_unless_hgb_is_clearly_lower():
-    assert m.choose({"huber": 0.95, "hgb": 0.945}) == "huber"
-    assert m.choose({"huber": 0.95, "hgb": 0.93}) == "hgb"
-    assert m.choose({"huber": 0.90, "hgb": 0.93}) == "huber"
+def test_side_numbers_match_a_hand_calculation_and_never_change_the_label():
+    folds = [fold("e", 1.0, 2.0, 4.0), fold("f", 3.0, 2.0, 4.0), fold("g", 1.0, 1.25, 0.8)]
+    report = m._conclusion(folds)
+    assert report["wins"] == 4 and report["comparisons"] == 6
+    assert report["events_beating_both"] == 1
+    assert report["mean_mae_ratio"]["main"] == pytest.approx((0.5 + 1.5 + 0.8) / 3)
+    assert report["mean_mae_ratio"]["stint"] == pytest.approx((0.25 + 0.75 + 1.25) / 3)
+    assert report["judging_events"] == ["e", "f", "g"]
+    assert report["conclusion"] == "Không thắng mốc"  # although both mean ratios are below 1
+
+    # Same gains and intervals, very different ratios: the label stays.
+    small = m._conclusion([fold("e", 1.0, 2.0, 4.0)])
+    large = m._conclusion([fold("e", 100.0, 101.0, 103.0)])
+    assert small["mean_mae_ratio"] != large["mean_mae_ratio"]
+    assert small["conclusion"] == large["conclusion"] == "Thắng mốc trên các chặng đã chấm"
+
+
+def test_events_already_seen_in_2_2_never_reach_the_conclusion(data_dir, tmp_path, monkeypatch):
+    assert m.SEEN_EVENTS == {"wec_2024_imola_race", "wec_2024_spa_race", "wec_2025_imola_race"}
+    monkeypatch.setattr(m, "SEEN_EVENTS", {"b"})
+    scored = {"b": fold("b", 9.0, 1.0, 1.0), "c": fold("c", 1.0, 2.0, 2.0)}
+    monkeypatch.setattr(m, "score_fold", lambda _df, train, event, _c: scored[event])
+    report = m.run_folds(data_dir, tmp_path / "out")
+    assert [f["evaluate"] for f in report["folds"]] == ["b", "c"]  # still measured and written
+    assert report["judging_events"] == ["c"] and report["comparisons"] == 2
+    assert report["conclusion"] == "Thắng mốc trên các chặng đã chấm"
+
+
+@pytest.mark.parametrize("run", [m.run_folds, m.run_final_test])
+def test_no_judging_fold_stops_before_any_row_is_read(data_dir, tmp_path, monkeypatch, run):
+    monkeypatch.setattr(m, "SEEN_EVENTS", {"b", "c"})
+    monkeypatch.setattr(m.pd, "read_parquet", lambda *a, **k: pytest.fail("rows were read"))
+    with pytest.raises(ValueError, match="no judging fold"):
+        run(data_dir, tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+
+
+def test_final_test_concludes_on_its_own_two_comparisons(data_dir, tmp_path, monkeypatch):
+    scored = {"b": fold("b", 9.0, 1.0, 1.0), "c": fold("c", 9.0, 1.0, 1.0),
+              "d": fold("d", 1.0, 2.0, 2.0)}
+    monkeypatch.setattr(m, "score_fold", lambda _df, train, event, _c: scored[event])
+    report = m.run_final_test(data_dir, tmp_path)
+    assert report["judging_events"] == ["d"] and report["comparisons"] == 2
+    assert report["conclusion"] == "Thắng mốc trên các chặng đã chấm"
+
+
+@pytest.mark.parametrize("name", ["phase_2_2_final_test.json", "phase_2_3_final_test.json",
+                                  "old_final_test_v1.json"])
+def test_any_existing_final_test_file_locks_the_test_event(data_dir, tmp_path, monkeypatch, name):
+    (tmp_path / name).write_text("{}", "utf-8")
+    monkeypatch.setattr(m, "load", lambda *a, **k: pytest.fail("test event was read"))
+    with pytest.raises(FileExistsError, match="final_test"):
+        m.run_final_test(data_dir, tmp_path)
+    assert [p.name for p in tmp_path.iterdir()] == [name]
+
+
+def test_script_prints_the_report(data_dir, tmp_path, monkeypatch, capsys):
+    script = runpy.run_path(str(ROOT / "scripts" / "evaluate_model.py"))["main"].__globals__
+    config = tmp_path / "ml_dataset.yaml"
+    config.write_text("version: fake\n", "utf-8")
+    # Every path the script uses points at synthetic data or the temp directory.
+    for key, value in {"ML_CONFIG": config, "ML_DIR": data_dir.parent, "ROOT": tmp_path}.items():
+        monkeypatch.setitem(script, key, value)
+    monkeypatch.setattr("sys.argv", ["evaluate_model.py"])
+    script["main"]()
+    out = capsys.readouterr().out
+    assert "conclusion on: b, c" in out and "/4 comparisons" in out
+    assert (tmp_path / "docs" / "results" / "phase_2_3_metrics.json").exists()

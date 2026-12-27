@@ -1,4 +1,4 @@
-# Data availability and provenance (verified 2026-11-05)
+# Data availability and provenance (verified 2026-11-05, updated 2026-12-27)
 
 Checked against the live OpenWEC API (`openwec` SDK 0.3.0, base `https://api.openwec.com/api/v1`),
 keyless. Command: `uv run python scripts/discover_events.py --check-laps`.
@@ -14,8 +14,13 @@ All 16 WEC 2024–2025 race sessions resolve and their classifications list LMGT
 | 2025 | Losail 102→752, Imola 103→762, Spa 104→772, São Paulo 106→799, COTA 107→809, Fuji 108→819, Bahrain 109→829 | 18 |
 | 2025 | Le Mans 105→789 (also LMP2) | 24 |
 
-Per-car lap data was fetched and verified only for the 4 pilot events (see the implementation
-report). For the other 12 it is expected but **not verified**.
+Per-car lap data was fetched and verified for 11 of these: the 4 pilot events (see the
+implementation report) and, on 2026-12-27, Losail, Le Mans, São Paulo, COTA, Fuji and Bahrain
+2024 and Losail 2025. For the other 5 it is expected but **not verified**.
+
+The 7 added races passed every exclusion check of the Phase 2.3 spec: all completed LMGT3 laps
+present, at most 0.05% of laps with a quality warning. Table: [benchmark.md](benchmark.md).
+Command: `uv run python scripts/check_events.py <event> ...` (read-only, no network).
 
 ## Endpoint access (keyless)
 

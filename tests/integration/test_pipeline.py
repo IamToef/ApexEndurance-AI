@@ -246,10 +246,10 @@ def test_failed_manifest_write_keeps_previous_records(fake_api, tmp_path, monkey
             raise OSError("disk full")
         return real(path, data)
 
-    monkeypatch.setattr(src, "_atomic_write", fail_manifest)
-    with pytest.raises(OSError):
-        src.ingest_event("t", EVENT, root=tmp_path, refresh=True)
-    monkeypatch.undo()
+    with monkeypatch.context() as patch:  # undo() would also remove fake_api and reach the real API
+        patch.setattr(src, "_atomic_write", fail_manifest)
+        with pytest.raises(OSError):
+            src.ingest_event("t", EVENT, root=tmp_path, refresh=True)
     assert (d / "manifest.json").read_text() == before  # intact, still valid JSON
     src.ingest_event("t", EVENT, root=tmp_path)
     build_tables(d, "t", EVENT)

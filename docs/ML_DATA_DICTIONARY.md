@@ -39,8 +39,19 @@ Rebuilding an existing version is accepted only after verifying it: all three fi
 `splits.json` matches, and every manifest field except `provenance.git` matches. Otherwise the build stops (bump `version`, or `--overwrite`).
 An event key whose source session is already listed under another key is refused.
 
-Versions: `v1` (first pilot build, kept unchanged) and `v2` (current; see
-[PHASE_2_1_FIX_REPORT.md](PHASE_2_1_FIX_REPORT.md) for the differences).
+Versions: `v1` (first pilot build, kept unchanged), `v2` (4 races, used for Phase 2.2; see
+[PHASE_2_1_FIX_REPORT.md](PHASE_2_1_FIX_REPORT.md) for the differences from `v1`) and `v3`
+(current, Phase 2.3).
+
+`v3` has 38,195 rows from 11 races, with the same columns as `v2`. The 7 added races are all
+`train`; the 4 earlier races keep their split, and Spa 2025 is still the only `test` race.
+`scripts/check_events.py <event> ...` printed the exclusion checks (thresholds fixed in the
+[2.3 spec](specs/2026-12-27-them-chang-dua-do-lai-mo-hinh.md), section 3.3) before any model
+was run on them; all 7 passed ([results](benchmark.md)).
+
+The test race can be scored once: the run is refused if `docs/results/` holds any
+`*final_test*.json` file. The current code produces the 2.3 numbers; to re-run 2.2 use commit
+`03c92be`.
 
 ## Sample rules
 

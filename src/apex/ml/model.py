@@ -1,7 +1,8 @@
-"""Next-lap time models scored against simple baselines (Phase 2.2).
+"""Next-lap time models scored against simple baselines (Phase 2.2, re-measured in 2.3).
 
-Spec: docs/specs/2026-12-27-mo-hinh-du-doan-vong.md. Candidates, hyperparameters, inputs and the
-selection and conclusion rules were fixed before any result was seen: do not tune them.
+Specs: docs/specs/2026-12-27-mo-hinh-du-doan-vong.md and
+2026-12-27-them-chang-dua-do-lai-mo-hinh.md. Candidates, hyperparameters, inputs, the selected
+model and the conclusion rules were fixed before the result they judge was seen: do not tune them.
 """
 
 import json
@@ -24,13 +25,16 @@ from apex.ml.dataset import COLUMNS, FEATURE_COLUMNS
 
 SEED = 42
 N_BOOTSTRAP = 2000
-METRICS_FILE = "phase_2_2_metrics.json"
-FINAL_TEST_FILE = "phase_2_2_final_test.json"
+METRICS_FILE = "phase_2_3_metrics.json"
+FINAL_TEST_FILE = "phase_2_3_final_test.json"
 
 TARGET = "target_lap_time_s"
 ANCHOR = "green_last5_median_s"  # main baseline; models learn the difference from it
 BASELINES = {"main": ANCHOR, "stint": "green_stint_median_s"}
 CANDIDATES = ["huber", "hgb"]
+SELECTED = "hgb"  # picked in 2.2, before any judging event was used; never re-selected
+# Looked at during 2.2: still scored and reported, never part of the conclusion.
+SEEN_EVENTS = {"wec_2024_imola_race", "wec_2024_spa_race", "wec_2025_imola_race"}
 RELATIVE = ["last_lap_s", "green_last3_median_s", "green_last3_mean_s", "green_last5_mean_s",
             "green_car_median_s", "green_driver_median_s", "green_stint_median_s",
             "green_stint_best_s"]
@@ -50,6 +54,9 @@ def load(data_dir: Path, final_test: bool = False) -> tuple[pd.DataFrame, dict, 
     splits = json.loads((data_dir / "splits.json").read_text("utf-8"))
     if manifest["features"] != FEATURE_COLUMNS:
         raise ValueError("manifest features differ from FEATURE_COLUMNS; rebuild the dataset")
+    # Before any row is read or model fitted: an old dataset must not spend the test event.
+    if all(f["evaluate"] in SEEN_EVENTS for f in splits["replay_folds"]):
+        raise ValueError(f"{data_dir} has no judging fold: every scored event was seen in 2.2")
     path = data_dir / "samples.parquet"
     names, expected = pq.read_schema(path).names, [*COLUMNS, "split"]
     if names != expected:
@@ -151,12 +158,9 @@ def score_fold(df: pd.DataFrame, train_events: list[str], event: str,
     }
 
 
-def choose(scores: dict[str, float]) -> str:
-    """Lower mean MAE ratio wins; hgb must beat huber by at least 0.01."""
-    return "hgb" if scores["huber"] - scores["hgb"] >= 0.01 else "huber"
-
-
 def conclude(comparisons: list[dict]) -> str:
+    if not comparisons:  # all() of nothing would read as a win
+        raise ValueError("no comparisons to conclude from: no judging event was scored")
     if not all(c["mae_gain_s"] > 0 for c in comparisons):
         return "Không thắng mốc"
     if all(c["ci95_s"][0] > 0 for c in comparisons):
@@ -164,23 +168,36 @@ def conclude(comparisons: list[dict]) -> str:
     return "Nhỉnh hơn, chưa chắc"
 
 
-def _select(df: pd.DataFrame, splits: dict, manifest: dict) -> dict:
-    """Both candidates on the replay folds, and the one the fixed rule picks."""
+def _replay(df: pd.DataFrame, splits: dict, manifest: dict) -> dict:
+    """Both candidates on the replay folds."""
     folds = [{"fold": f["fold"]} | score_fold(df, f["train"], f["evaluate"], CANDIDATES)
              for f in splits["replay_folds"]]
-    scores = {n: float(np.mean([f["models"][n]["mae_ratio_to_main"] for f in folds]))
-              for n in CANDIDATES}
     return {
         "dataset_version": manifest["version"], "content_sha256": manifest["content_sha256"],
         "seed": SEED, "bootstrap_samples": N_BOOTSTRAP, "sklearn_version": sklearn.__version__,
-        "inputs": INPUTS, "folds": folds, "selection_scores": scores, "selected": choose(scores),
+        "inputs": INPUTS, "folds": folds, "selected": SELECTED,
     }
 
 
-def _conclusion(report: dict, scored: list[dict]) -> dict:
-    comparisons = [c for f in scored for c in f["models"][report["selected"]]["vs"].values()]
-    return {"conclusion": conclude(comparisons),
-            "caveats": f"Chỉ có {len(scored)} chặng chấm. {CAVEATS}"}
+def _conclusion(scored: list[dict]) -> dict:
+    """Label and side numbers from `scored` only; the side numbers never change the label."""
+    models = [f["models"][SELECTED] for f in scored]
+    comparisons = [c for s in models for c in s["vs"].values()]
+    label = conclude(comparisons)
+    events = [f["evaluate"] for f in scored]
+    return {
+        "conclusion": label,
+        "judging_events": events,
+        "wins": sum(c["mae_gain_s"] > 0 for c in comparisons),
+        "comparisons": len(comparisons),
+        "mean_mae_ratio": {
+            k: float(np.mean([s["mae_s"] / f["baselines"][k]["mae_s"]
+                              for s, f in zip(models, scored, strict=True)]))
+            for k in BASELINES},
+        "events_beating_both": sum(all(c["mae_gain_s"] > 0 for c in s["vs"].values())
+                                   for s in models),
+        "caveats": f"Kết luận chỉ dựa trên {len(events)} chặng: {', '.join(events)}. {CAVEATS}",
+    }
 
 
 def _write(report: dict, path: Path) -> None:
@@ -189,22 +206,23 @@ def _write(report: dict, path: Path) -> None:
 
 
 def run_folds(data_dir: Path, out_dir: Path) -> dict:
-    report = _select(*load(data_dir))
-    report |= _conclusion(report, report["folds"])
+    report = _replay(*load(data_dir))
+    report |= _conclusion([f for f in report["folds"] if f["evaluate"] not in SEEN_EVENTS])
     _write(report, Path(out_dir) / METRICS_FILE)
     return report
 
 
 def run_final_test(data_dir: Path, out_dir: Path) -> dict:
     """Score the selected model on the reserved test event. Refused if ever done before."""
-    path = Path(out_dir) / FINAL_TEST_FILE
-    if path.exists():
-        raise FileExistsError(f"{path} exists: the test event has already been scored")
+    # Any final-test file, not just this phase's: a new file name must not reopen the test event.
+    done = sorted(p.name for p in Path(out_dir).glob("*final_test*.json"))
+    if done:
+        raise FileExistsError(f"{out_dir} holds {done}: the test event has already been scored")
     df, splits, manifest = load(data_dir, final_test=True)
-    report = _select(df, splits, manifest)
+    report = _replay(df, splits, manifest)
     final = splits["final_test"]
     [event] = final["evaluate"]
-    report["final_test"] = score_fold(df, final["train"], event, [report["selected"]])
-    report |= _conclusion(report, [report["final_test"]])
-    _write(report, path)
+    report["final_test"] = score_fold(df, final["train"], event, [SELECTED])
+    report |= _conclusion([report["final_test"]])
+    _write(report, Path(out_dir) / FINAL_TEST_FILE)
     return report

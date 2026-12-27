@@ -1,6 +1,6 @@
-"""Score the next-lap models against the simple baselines (Phase 2.2, no network).
+"""Score the next-lap models against the simple baselines (Phase 2.3, no network).
 
-    uv run python scripts/evaluate_model.py                   # 2 replay folds; test event not read
+    uv run python scripts/evaluate_model.py                   # replay folds; test event not read
     uv run python scripts/evaluate_model.py --run-final-test  # once only, the owner decides when
 """
 
@@ -42,8 +42,13 @@ def main():
     if "final_test" in report:
         print("\nFINAL TEST")
         show(report["final_test"])
-    print(f"\nselection scores {report['selection_scores']}")
-    print(f"selected {report['selected']}")
+    ratios = ", ".join(f"{k} {v:.3f}" for k, v in report["mean_mae_ratio"].items())
+    n = len(report["judging_events"])
+    print(f"\nselected {report['selected']} (fixed)")
+    print(f"conclusion on: {', '.join(report['judging_events'])}")
+    print(f"better than the baseline in {report['wins']}/{report['comparisons']} comparisons; "
+          f"beats both baselines on {report['events_beating_both']}/{n} events")
+    print(f"mean MAE ratio model/baseline (below 1 is better): {ratios}")
     print(report["conclusion"])
     print(report["caveats"])
 

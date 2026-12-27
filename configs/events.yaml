@@ -37,3 +37,60 @@ wec_2025_imola_race:
   session: Race
   classes: [LMGT3]
   focus: {team: TF Sport, vehicle: Corvette}
+
+# Phase 2.3: every WEC race before the test event (2025-05-10).
+wec_2024_losail_race:
+  series: WEC
+  year: 2024
+  event: LOSAIL
+  session: Race
+  classes: [LMGT3]
+  focus: {team: TF Sport, vehicle: Corvette}
+
+wec_2024_le_mans_race:
+  series: WEC
+  year: 2024
+  event: LE MANS
+  session: Race
+  classes: [LMGT3]
+  focus: {team: TF Sport, vehicle: Corvette}
+
+wec_2024_sao_paulo_race:
+  series: WEC
+  year: 2024
+  event: SAO PAULO
+  session: Race
+  classes: [LMGT3]
+  focus: {team: TF Sport, vehicle: Corvette}
+
+wec_2024_cota_race:
+  series: WEC
+  year: 2024
+  event: CIRCUIT OF THE AMERICAS
+  session: Race
+  classes: [LMGT3]
+  focus: {team: TF Sport, vehicle: Corvette}
+
+wec_2024_fuji_race:
+  series: WEC
+  year: 2024
+  event: FUJI SPEEDWAY
+  session: Race
+  classes: [LMGT3]
+  focus: {team: TF Sport, vehicle: Corvette}
+
+wec_2024_bahrain_race:
+  series: WEC
+  year: 2024
+  event: BAHRAIN INTERNATIONAL CIRCUIT
+  session: Race
+  classes: [LMGT3]
+  focus: {team: TF Sport, vehicle: Corvette}
+
+wec_2025_losail_race:
+  series: WEC
+  year: 2025
+  event: LOSAIL
+  session: Race
+  classes: [LMGT3]
+  focus: {team: TF Sport, vehicle: Corvette}

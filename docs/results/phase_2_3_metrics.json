@@ -1,0 +1,882 @@
+{
+ "dataset_version": "v3",
+ "content_sha256": "b1240b0040a286e789ae73f295bb114f70df9d87b820cf930b5713394809bd9a",
+ "seed": 42,
+ "bootstrap_samples": 2000,
+ "sklearn_version": "1.9.1",
+ "inputs": [
+  "last_lap_s",
+  "green_last3_median_s",
+  "green_last3_mean_s",
+  "green_last5_mean_s",
+  "green_car_median_s",
+  "green_driver_median_s",
+  "green_stint_median_s",
+  "green_stint_best_s",
+  "lap_in_stint",
+  "stint_number",
+  "green_laps_so_far",
+  "green_driver_laps",
+  "green_stint_laps",
+  "caution_laps_so_far",
+  "laps_since_caution",
+  "last_lap_type"
+ ],
+ "folds": [
+  {
+   "fold": 1,
+   "train": [
+    "wec_2024_losail_race"
+   ],
+   "evaluate": "wec_2024_imola_race",
+   "rows": {
+    "train": 4557,
+    "evaluate": 2434,
+    "dropped_train": 18,
+    "dropped_evaluate": 18
+   },
+   "missing_in_evaluate": {
+    "last_lap_s": 0,
+    "green_last3_median_s": 0,
+    "green_last3_mean_s": 0,
+    "green_last5_mean_s": 0,
+    "green_car_median_s": 0,
+    "green_driver_median_s": 33,
+    "green_stint_median_s": 133,
+    "green_stint_best_s": 133,
+    "lap_in_stint": 0,
+    "stint_number": 0,
+    "green_laps_so_far": 0,
+    "green_driver_laps": 0,
+    "green_stint_laps": 0,
+    "caution_laps_so_far": 0,
+    "laps_since_caution": 0,
+    "last_lap_type": 0
+   },
+   "baselines": {
+    "main": {
+     "mae_s": 2.2755254724732947,
+     "median_abs_error_s": 0.5955000000000013,
+     "mae_without_slow_s": 0.8243785068949119
+    },
+    "stint": {
+     "mae_s": 2.4284870583401807,
+     "median_abs_error_s": 0.6055000000000064,
+     "mae_without_slow_s": 0.8469039467427484
+    }
+   },
+   "models": {
+    "huber": {
+     "mae_s": 2.4087634048096493,
+     "median_abs_error_s": 0.6682796386796994,
+     "mae_without_slow_s": 0.9322401876163076,
+     "mae_ratio_to_main": 1.0585525998052383,
+     "vs": {
+      "main": {
+       "mae_gain_s": -0.13323793233635461,
+       "ci95_s": [
+        -0.21524856604594697,
+        -0.060119356833212984
+       ]
+      },
+      "stint": {
+       "mae_gain_s": 0.019723653530531404,
+       "ci95_s": [
+        -0.11444651665669718,
+        0.18891883491776276
+       ]
+      }
+     }
+    },
+    "hgb": {
+     "mae_s": 2.242042267872189,
+     "median_abs_error_s": 0.5807036614136081,
+     "mae_without_slow_s": 0.8064272139267188,
+     "mae_ratio_to_main": 0.9852855065758889,
+     "vs": {
+      "main": {
+       "mae_gain_s": 0.033483204601105765,
+       "ci95_s": [
+        0.0008587081544220352,
+        0.0668448143513373
+       ]
+      },
+      "stint": {
+       "mae_gain_s": 0.18644479046799178,
+       "ci95_s": [
+        0.0053667011083327765,
+        0.39851112000117367
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "fold": 2,
+   "train": [
+    "wec_2024_losail_race",
+    "wec_2024_imola_race"
+   ],
+   "evaluate": "wec_2024_spa_race",
+   "rows": {
+    "train": 6991,
+    "evaluate": 1449,
+    "dropped_train": 36,
+    "dropped_evaluate": 18
+   },
+   "missing_in_evaluate": {
+    "last_lap_s": 0,
+    "green_last3_median_s": 0,
+    "green_last3_mean_s": 0,
+    "green_last5_mean_s": 0,
+    "green_car_median_s": 0,
+    "green_driver_median_s": 32,
+    "green_stint_median_s": 91,
+    "green_stint_best_s": 91,
+    "lap_in_stint": 0,
+    "stint_number": 0,
+    "green_laps_so_far": 0,
+    "green_driver_laps": 0,
+    "green_stint_laps": 0,
+    "caution_laps_so_far": 0,
+    "laps_since_caution": 137,
+    "last_lap_type": 0
+   },
+   "baselines": {
+    "main": {
+     "mae_s": 2.8596318150448585,
+     "median_abs_error_s": 0.757000000000005,
+     "mae_without_slow_s": 1.2493492569002118
+    },
+    "stint": {
+     "mae_s": 2.753682194616977,
+     "median_abs_error_s": 0.8135000000000048,
+     "mae_without_slow_s": 1.1294002123142246
+    }
+   },
+   "models": {
+    "huber": {
+     "mae_s": 2.8860999861543295,
+     "median_abs_error_s": 0.9044935796435141,
+     "mae_without_slow_s": 1.261921401390051,
+     "mae_ratio_to_main": 1.0092557968372777,
+     "vs": {
+      "main": {
+       "mae_gain_s": -0.026468171109470973,
+       "ci95_s": [
+        -0.11256500555350976,
+        0.04189655339388053
+       ]
+      },
+      "stint": {
+       "mae_gain_s": -0.13241779153735234,
+       "ci95_s": [
+        -0.2165612746645737,
+        -0.06545472846294938
+       ]
+      }
+     }
+    },
+    "hgb": {
+     "mae_s": 2.681726647220981,
+     "median_abs_error_s": 0.763656081844232,
+     "mae_without_slow_s": 1.0715590722357315,
+     "mae_ratio_to_main": 0.937787386862918,
+     "vs": {
+      "main": {
+       "mae_gain_s": 0.17790516782387744,
+       "ci95_s": [
+        0.12868193212899,
+        0.22550279567953282
+       ]
+      },
+      "stint": {
+       "mae_gain_s": 0.07195554739599608,
+       "ci95_s": [
+        0.04074388156229632,
+        0.10589279751601459
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "fold": 3,
+   "train": [
+    "wec_2024_losail_race",
+    "wec_2024_imola_race",
+    "wec_2024_spa_race"
+   ],
+   "evaluate": "wec_2024_le_mans_race",
+   "rows": {
+    "train": 8440,
+    "evaluate": 3469,
+    "dropped_train": 54,
+    "dropped_evaluate": 23
+   },
+   "missing_in_evaluate": {
+    "last_lap_s": 0,
+    "green_last3_median_s": 0,
+    "green_last3_mean_s": 0,
+    "green_last5_mean_s": 0,
+    "green_car_median_s": 0,
+    "green_driver_median_s": 45,
+    "green_stint_median_s": 499,
+    "green_stint_best_s": 499,
+    "lap_in_stint": 0,
+    "stint_number": 0,
+    "green_laps_so_far": 0,
+    "green_driver_laps": 0,
+    "green_stint_laps": 0,
+    "caution_laps_so_far": 0,
+    "laps_since_caution": 1296,
+    "last_lap_type": 0
+   },
+   "baselines": {
+    "main": {
+     "mae_s": 11.25408302104353,
+     "median_abs_error_s": 1.995999999999981,
+     "mae_without_slow_s": 4.922530309833856
+    },
+    "stint": {
+     "mae_s": 10.293388152205246,
+     "median_abs_error_s": 1.8249999999999886,
+     "mae_without_slow_s": 4.618410642119443
+    }
+   },
+   "models": {
+    "huber": {
+     "mae_s": 9.899013768915491,
+     "median_abs_error_s": 1.9434345577176657,
+     "mae_without_slow_s": 3.779995277621264,
+     "mae_ratio_to_main": 0.8795930997137438,
+     "vs": {
+      "main": {
+       "mae_gain_s": 1.3550692521280379,
+       "ci95_s": [
+        1.1179960204084194,
+        1.5954019820146936
+       ]
+      },
+      "stint": {
+       "mae_gain_s": 0.3943743832897546,
+       "ci95_s": [
+        0.14589840254672848,
+        0.6382549015571919
+       ]
+      }
+     }
+    },
+    "hgb": {
+     "mae_s": 10.603864467480609,
+     "median_abs_error_s": 1.7336350801057847,
+     "mae_without_slow_s": 4.24217642892419,
+     "mae_ratio_to_main": 0.9422237642687454,
+     "vs": {
+      "main": {
+       "mae_gain_s": 0.6502185535629206,
+       "ci95_s": [
+        0.5846662337682192,
+        0.717810538222844
+       ]
+      },
+      "stint": {
+       "mae_gain_s": -0.3104763152753627,
+       "ci95_s": [
+        -0.6679330456419856,
+        0.02616873560224583
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "fold": 4,
+   "train": [
+    "wec_2024_losail_race",
+    "wec_2024_imola_race",
+    "wec_2024_spa_race",
+    "wec_2024_le_mans_race"
+   ],
+   "evaluate": "wec_2024_sao_paulo_race",
+   "rows": {
+    "train": 11909,
+    "evaluate": 3053,
+    "dropped_train": 77,
+    "dropped_evaluate": 17
+   },
+   "missing_in_evaluate": {
+    "last_lap_s": 0,
+    "green_last3_median_s": 0,
+    "green_last3_mean_s": 0,
+    "green_last5_mean_s": 0,
+    "green_car_median_s": 0,
+    "green_driver_median_s": 33,
+    "green_stint_median_s": 112,
+    "green_stint_best_s": 112,
+    "lap_in_stint": 0,
+    "stint_number": 0,
+    "green_laps_so_far": 0,
+    "green_driver_laps": 0,
+    "green_stint_laps": 0,
+    "caution_laps_so_far": 0,
+    "laps_since_caution": 102,
+    "last_lap_type": 0
+   },
+   "baselines": {
+    "main": {
+     "mae_s": 0.6717189649525057,
+     "median_abs_error_s": 0.3849999999999909,
+     "mae_without_slow_s": 0.6252895611702127
+    },
+    "stint": {
+     "mae_s": 0.7741041598427777,
+     "median_abs_error_s": 0.5390000000000015,
+     "mae_without_slow_s": 0.7152784242021277
+    }
+   },
+   "models": {
+    "huber": {
+     "mae_s": 0.7830341855052104,
+     "median_abs_error_s": 0.5116103699261458,
+     "mae_without_slow_s": 0.7107765758628767,
+     "mae_ratio_to_main": 1.1657169536080842,
+     "vs": {
+      "main": {
+       "mae_gain_s": -0.11131522055270471,
+       "ci95_s": [
+        -0.1549959847326059,
+        -0.06795008820002217
+       ]
+      },
+      "stint": {
+       "mae_gain_s": -0.008930025662432728,
+       "ci95_s": [
+        -0.05046498011096344,
+        0.0266317822701309
+       ]
+      }
+     }
+    },
+    "hgb": {
+     "mae_s": 0.5825372578520522,
+     "median_abs_error_s": 0.3710975265033909,
+     "mae_without_slow_s": 0.5359514730160024,
+     "mae_ratio_to_main": 0.8672336025129809,
+     "vs": {
+      "main": {
+       "mae_gain_s": 0.08918170710045348,
+       "ci95_s": [
+        0.06719518853278318,
+        0.11610943346196811
+       ]
+      },
+      "stint": {
+       "mae_gain_s": 0.19156690199072546,
+       "ci95_s": [
+        0.16324170465313187,
+        0.2175309464700325
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "fold": 5,
+   "train": [
+    "wec_2024_losail_race",
+    "wec_2024_imola_race",
+    "wec_2024_spa_race",
+    "wec_2024_le_mans_race",
+    "wec_2024_sao_paulo_race"
+   ],
+   "evaluate": "wec_2024_cota_race",
+   "rows": {
+    "train": 14962,
+    "evaluate": 2351,
+    "dropped_train": 94,
+    "dropped_evaluate": 18
+   },
+   "missing_in_evaluate": {
+    "last_lap_s": 0,
+    "green_last3_median_s": 0,
+    "green_last3_mean_s": 0,
+    "green_last5_mean_s": 0,
+    "green_car_median_s": 0,
+    "green_driver_median_s": 35,
+    "green_stint_median_s": 110,
+    "green_stint_best_s": 110,
+    "lap_in_stint": 0,
+    "stint_number": 0,
+    "green_laps_so_far": 0,
+    "green_driver_laps": 0,
+    "green_stint_laps": 0,
+    "caution_laps_so_far": 0,
+    "laps_since_caution": 1203,
+    "last_lap_type": 0
+   },
+   "baselines": {
+    "main": {
+     "mae_s": 1.1921941726924714,
+     "median_abs_error_s": 0.44700000000000273,
+     "mae_without_slow_s": 0.671841573516767
+    },
+    "stint": {
+     "mae_s": 1.2032958315610378,
+     "median_abs_error_s": 0.4309999999999974,
+     "mae_without_slow_s": 0.6847429062768702
+    }
+   },
+   "models": {
+    "huber": {
+     "mae_s": 1.2104936073903936,
+     "median_abs_error_s": 0.5142502648048719,
+     "mae_without_slow_s": 0.690055299504104,
+     "mae_ratio_to_main": 1.0153493743863842,
+     "vs": {
+      "main": {
+       "mae_gain_s": -0.018299434697922168,
+       "ci95_s": [
+        -0.09970076008257969,
+        0.04707076485568425
+       ]
+      },
+      "stint": {
+       "mae_gain_s": -0.007197775829355768,
+       "ci95_s": [
+        -0.05157906077390398,
+        0.050945807803998586
+       ]
+      }
+     }
+    },
+    "hgb": {
+     "mae_s": 1.1225326586457514,
+     "median_abs_error_s": 0.4205254912233727,
+     "mae_without_slow_s": 0.6069750250411039,
+     "mae_ratio_to_main": 0.94156865077658,
+     "vs": {
+      "main": {
+       "mae_gain_s": 0.06966151404672005,
+       "ci95_s": [
+        0.02786478587950712,
+        0.10620095452788847
+       ]
+      },
+      "stint": {
+       "mae_gain_s": 0.08076317291528645,
+       "ci95_s": [
+        0.030634887940777872,
+        0.1711148550457054
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "fold": 6,
+   "train": [
+    "wec_2024_losail_race",
+    "wec_2024_imola_race",
+    "wec_2024_spa_race",
+    "wec_2024_le_mans_race",
+    "wec_2024_sao_paulo_race",
+    "wec_2024_cota_race"
+   ],
+   "evaluate": "wec_2024_fuji_race",
+   "rows": {
+    "train": 17313,
+    "evaluate": 2781,
+    "dropped_train": 112,
+    "dropped_evaluate": 18
+   },
+   "missing_in_evaluate": {
+    "last_lap_s": 0,
+    "green_last3_median_s": 0,
+    "green_last3_mean_s": 0,
+    "green_last5_mean_s": 0,
+    "green_car_median_s": 0,
+    "green_driver_median_s": 36,
+    "green_stint_median_s": 125,
+    "green_stint_best_s": 125,
+    "lap_in_stint": 0,
+    "stint_number": 0,
+    "green_laps_so_far": 0,
+    "green_driver_laps": 0,
+    "green_stint_laps": 0,
+    "caution_laps_so_far": 0,
+    "laps_since_caution": 0,
+    "last_lap_type": 0
+   },
+   "baselines": {
+    "main": {
+     "mae_s": 1.3536019417475729,
+     "median_abs_error_s": 0.35900000000000887,
+     "mae_without_slow_s": 0.5600609934258584
+    },
+    "stint": {
+     "mae_s": 1.3802319309600863,
+     "median_abs_error_s": 0.38000000000000966,
+     "mae_without_slow_s": 0.619603907962016
+    }
+   },
+   "models": {
+    "huber": {
+     "mae_s": 1.411095747730407,
+     "median_abs_error_s": 0.454921488050843,
+     "mae_without_slow_s": 0.6401627502543651,
+     "mae_ratio_to_main": 1.042474677532308,
+     "vs": {
+      "main": {
+       "mae_gain_s": -0.057493805982834045,
+       "ci95_s": [
+        -0.1391178346713199,
+        0.02180447872520886
+       ]
+      },
+      "stint": {
+       "mae_gain_s": -0.030863816770320573,
+       "ci95_s": [
+        -0.12415861565751911,
+        0.060545579135797174
+       ]
+      }
+     }
+    },
+    "hgb": {
+     "mae_s": 1.2741666830492653,
+     "median_abs_error_s": 0.3599739000005968,
+     "mae_without_slow_s": 0.5029046366633457,
+     "mae_ratio_to_main": 0.9413156436553627,
+     "vs": {
+      "main": {
+       "mae_gain_s": 0.07943525869830759,
+       "ci95_s": [
+        0.02447188695733731,
+        0.1531353909440622
+       ]
+      },
+      "stint": {
+       "mae_gain_s": 0.10606524791082106,
+       "ci95_s": [
+        0.016508543067808384,
+        0.2184771014114498
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "fold": 7,
+   "train": [
+    "wec_2024_losail_race",
+    "wec_2024_imola_race",
+    "wec_2024_spa_race",
+    "wec_2024_le_mans_race",
+    "wec_2024_sao_paulo_race",
+    "wec_2024_cota_race",
+    "wec_2024_fuji_race"
+   ],
+   "evaluate": "wec_2024_bahrain_race",
+   "rows": {
+    "train": 20094,
+    "evaluate": 3001,
+    "dropped_train": 130,
+    "dropped_evaluate": 18
+   },
+   "missing_in_evaluate": {
+    "last_lap_s": 0,
+    "green_last3_median_s": 0,
+    "green_last3_mean_s": 0,
+    "green_last5_mean_s": 0,
+    "green_car_median_s": 0,
+    "green_driver_median_s": 34,
+    "green_stint_median_s": 139,
+    "green_stint_best_s": 139,
+    "lap_in_stint": 0,
+    "stint_number": 0,
+    "green_laps_so_far": 0,
+    "green_driver_laps": 0,
+    "green_stint_laps": 0,
+    "caution_laps_so_far": 0,
+    "laps_since_caution": 1922,
+    "last_lap_type": 0
+   },
+   "baselines": {
+    "main": {
+     "mae_s": 1.8868062312562481,
+     "median_abs_error_s": 0.532999999999987,
+     "mae_without_slow_s": 0.8084357191316148
+    },
+    "stint": {
+     "mae_s": 2.2615423192269244,
+     "median_abs_error_s": 0.6929999999999978,
+     "mae_without_slow_s": 1.2843480325644505
+    }
+   },
+   "models": {
+    "huber": {
+     "mae_s": 2.1202248875605303,
+     "median_abs_error_s": 0.6882406433832955,
+     "mae_without_slow_s": 1.090733551045466,
+     "mae_ratio_to_main": 1.1237109844336641,
+     "vs": {
+      "main": {
+       "mae_gain_s": -0.23341865630428216,
+       "ci95_s": [
+        -0.33254381776313713,
+        -0.14835234312163043
+       ]
+      },
+      "stint": {
+       "mae_gain_s": 0.1413174316663941,
+       "ci95_s": [
+        0.01138376300666598,
+        0.2912368489472932
+       ]
+      }
+     }
+    },
+    "hgb": {
+     "mae_s": 1.6987094771279052,
+     "median_abs_error_s": 0.40144484808030256,
+     "mae_without_slow_s": 0.6441233328559155,
+     "mae_ratio_to_main": 0.9003094483087928,
+     "vs": {
+      "main": {
+       "mae_gain_s": 0.18809675412834292,
+       "ci95_s": [
+        0.14575717594139123,
+        0.23495034489954617
+       ]
+      },
+      "stint": {
+       "mae_gain_s": 0.5628328420990192,
+       "ci95_s": [
+        0.3723526140329456,
+        0.7643648479784545
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "fold": 8,
+   "train": [
+    "wec_2024_losail_race",
+    "wec_2024_imola_race",
+    "wec_2024_spa_race",
+    "wec_2024_le_mans_race",
+    "wec_2024_sao_paulo_race",
+    "wec_2024_cota_race",
+    "wec_2024_fuji_race",
+    "wec_2024_bahrain_race"
+   ],
+   "evaluate": "wec_2025_losail_race",
+   "rows": {
+    "train": 23095,
+    "evaluate": 3387,
+    "dropped_train": 148,
+    "dropped_evaluate": 18
+   },
+   "missing_in_evaluate": {
+    "last_lap_s": 0,
+    "green_last3_median_s": 0,
+    "green_last3_mean_s": 0,
+    "green_last5_mean_s": 0,
+    "green_car_median_s": 0,
+    "green_driver_median_s": 31,
+    "green_stint_median_s": 176,
+    "green_stint_best_s": 176,
+    "lap_in_stint": 0,
+    "stint_number": 0,
+    "green_laps_so_far": 0,
+    "green_driver_laps": 0,
+    "green_stint_laps": 0,
+    "caution_laps_so_far": 0,
+    "laps_since_caution": 369,
+    "last_lap_type": 0
+   },
+   "baselines": {
+    "main": {
+     "mae_s": 1.4239061116031888,
+     "median_abs_error_s": 0.4409999999999883,
+     "mae_without_slow_s": 0.6162896944278011
+    },
+    "stint": {
+     "mae_s": 1.471478151756717,
+     "median_abs_error_s": 0.43550000000000466,
+     "mae_without_slow_s": 0.700043738765728
+    }
+   },
+   "models": {
+    "huber": {
+     "mae_s": 1.4799985923484527,
+     "median_abs_error_s": 0.5246718253793148,
+     "mae_without_slow_s": 0.703679559713467,
+     "mae_ratio_to_main": 1.0393933843588246,
+     "vs": {
+      "main": {
+       "mae_gain_s": -0.05609248074526385,
+       "ci95_s": [
+        -0.1315069049936754,
+        -0.012052437752259917
+       ]
+      },
+      "stint": {
+       "mae_gain_s": -0.008520440591735623,
+       "ci95_s": [
+        -0.07487138411892438,
+        0.10559757336704514
+       ]
+      }
+     }
+    },
+    "hgb": {
+     "mae_s": 1.3419434906734653,
+     "median_abs_error_s": 0.40956861777013387,
+     "mae_without_slow_s": 0.5479877217399381,
+     "mae_ratio_to_main": 0.9424381844688896,
+     "vs": {
+      "main": {
+       "mae_gain_s": 0.0819626209297235,
+       "ci95_s": [
+        0.05052073927409175,
+        0.11124406443108589
+       ]
+      },
+      "stint": {
+       "mae_gain_s": 0.12953466108325173,
+       "ci95_s": [
+        0.04174337985041772,
+        0.265578210654639
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "fold": 9,
+   "train": [
+    "wec_2024_losail_race",
+    "wec_2024_imola_race",
+    "wec_2024_spa_race",
+    "wec_2024_le_mans_race",
+    "wec_2024_sao_paulo_race",
+    "wec_2024_cota_race",
+    "wec_2024_fuji_race",
+    "wec_2024_bahrain_race",
+    "wec_2025_losail_race"
+   ],
+   "evaluate": "wec_2025_imola_race",
+   "rows": {
+    "train": 26482,
+    "evaluate": 2696,
+    "dropped_train": 166,
+    "dropped_evaluate": 18
+   },
+   "missing_in_evaluate": {
+    "last_lap_s": 0,
+    "green_last3_median_s": 0,
+    "green_last3_mean_s": 0,
+    "green_last5_mean_s": 0,
+    "green_car_median_s": 0,
+    "green_driver_median_s": 33,
+    "green_stint_median_s": 124,
+    "green_stint_best_s": 124,
+    "lap_in_stint": 0,
+    "stint_number": 0,
+    "green_laps_so_far": 0,
+    "green_driver_laps": 0,
+    "green_stint_laps": 0,
+    "caution_laps_so_far": 0,
+    "laps_since_caution": 306,
+    "last_lap_type": 0
+   },
+   "baselines": {
+    "main": {
+     "mae_s": 1.0125076038575667,
+     "median_abs_error_s": 0.37700000000000955,
+     "mae_without_slow_s": 0.5778326461769115
+    },
+    "stint": {
+     "mae_s": 1.0117307121661723,
+     "median_abs_error_s": 0.38450000000000273,
+     "mae_without_slow_s": 0.5889158545727138
+    }
+   },
+   "models": {
+    "huber": {
+     "mae_s": 1.0324780935939064,
+     "median_abs_error_s": 0.47761148799853004,
+     "mae_without_slow_s": 0.5960044271647882,
+     "mae_ratio_to_main": 1.0197237923549947,
+     "vs": {
+      "main": {
+       "mae_gain_s": -0.019970489736339747,
+       "ci95_s": [
+        -0.045694222813220976,
+        0.005983077553571759
+       ]
+      },
+      "stint": {
+       "mae_gain_s": -0.020747381427734135,
+       "ci95_s": [
+        -0.0596503216901244,
+        0.037054255443904234
+       ]
+      }
+     }
+    },
+    "hgb": {
+     "mae_s": 0.9226765130628268,
+     "median_abs_error_s": 0.34296800594974997,
+     "mae_without_slow_s": 0.48754928392151237,
+     "mae_ratio_to_main": 0.9112786013137174,
+     "vs": {
+      "main": {
+       "mae_gain_s": 0.08983109079473983,
+       "ci95_s": [
+        0.06757417236299201,
+        0.11251796909321846
+       ]
+      },
+      "stint": {
+       "mae_gain_s": 0.08905419910334544,
+       "ci95_s": [
+        0.05323441470718553,
+        0.1435749367448113
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "selected": "hgb",
+ "conclusion": "Không thắng mốc",
+ "judging_events": [
+  "wec_2024_le_mans_race",
+  "wec_2024_sao_paulo_race",
+  "wec_2024_cota_race",
+  "wec_2024_fuji_race",
+  "wec_2024_bahrain_race",
+  "wec_2025_losail_race"
+ ],
+ "wins": 11,
+ "comparisons": 12,
+ "mean_mae_ratio": {
+  "main": 0.9225148823318919,
+  "stint": 0.8836379563782706
+ },
+ "events_beating_both": 5,
+ "caveats": "Kết luận chỉ dựa trên 6 chặng: wec_2024_le_mans_race, wec_2024_sao_paulo_race, wec_2024_cota_race, wec_2024_fuji_race, wec_2024_bahrain_race, wec_2025_losail_race. Khoảng tin cậy chỉ phản ánh khác biệt giữa các xe trong một chặng, không phản ánh khác biệt giữa các chặng, và có thể hẹp hơn thực tế vì các xe cùng chịu một diễn biến đường đua."
+}

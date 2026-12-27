@@ -18,11 +18,13 @@ app.py (Streamlit) ── DuckDB reads Parquet ── analytics/metrics.py ─�
 
 data/processed/<event>/ (the events in configs/ml_dataset.yaml)
         │
+        ├──► scripts/check_events.py   (read-only quality checks before a race is added)
+        │
         ▼
 scripts/build_ml_dataset.py ──► ml/dataset.py + ml/build.py ──► data/ml/<version>/
         │
         ▼
-scripts/evaluate_model.py ──► ml/model.py ──► docs/results/phase_2_2_metrics.json
+scripts/evaluate_model.py ──► ml/model.py ──► docs/results/phase_2_3_metrics.json
 ```
 
 Each layer only reads the layer before it from disk, so processing can be re-run offline
@@ -69,7 +71,7 @@ Each layer only reads the layer before it from disk, so processing can be re-run
 - **Analytics on demand.** Stints, pit entries and pace tables are cheap pandas functions over
   `laps`, so only the normalized tables are stored.
 
-## Next-lap model (Phase 2.2)
+## Next-lap model (Phase 2.2, re-measured in 2.3)
 
 `src/apex/ml/model.py` reads an ML dataset, fits two candidates (`huber`, `hgb`) on each replay
 fold and scores them against two baselines: the median of the last 5 green laps (main) and the
@@ -81,10 +83,18 @@ prints the tables and writes the metrics JSON. Columns are listed in
   share one target scale.
 - **Inputs only from `FEATURE_COLUMNS`.** Identifiers and absolute clock values are left out.
   Preprocessing is fitted on each fold's training rows only.
-- **Rules fixed before any model result:** candidates, hyperparameters, selection and conclusion
-  rules ([spec](specs/2026-12-27-mo-hinh-du-doan-vong.md), Vietnamese).
+- **Rules fixed before the result they judge:** candidates, hyperparameters and inputs
+  ([2.2 spec](specs/2026-12-27-mo-hinh-du-doan-vong.md)); the added races, exclusion rules and
+  conclusion rule ([2.3 spec](specs/2026-12-27-them-chang-dua-do-lai-mo-hinh.md), both
+  Vietnamese). `hgb` was selected in 2.2 and is not re-selected.
+- **Verdict on unseen races only.** Imola 2024, Spa 2024 and Imola 2025 were looked at in 2.2:
+  still scored and reported, never part of the conclusion. A dataset with no other scored race
+  is refused.
+- **Dataset v3:** 11 races, 9 replay folds, 6 of them judging. Phase 2.3 did not beat the
+  baselines under the rule (11 of 12 comparisons better).
+- **Re-running 2.2:** the current code produces the 2.3 numbers; use commit `03c92be` for 2.2.
 - **Test event locked.** By default its rows are never loaded. `--run-final-test` scores it once
-  and is refused if the result file already exists.
+  and is refused if the results directory holds any `*final_test*.json` file.
 - **Refuses a dataset** whose column names or order, or manifest feature list, differ from the
   code. It does not re-hash values; `build_ml_dataset.py` does that.
 
@@ -143,5 +153,6 @@ load, tyre age, track evolution or when in the race each driver drove.
 - Detect field-wide slow zones by aligning laps on `time_of_day_s` instead of lap number.
 - Pull Al Kamel's own race-control / classification PDFs if a reliable source appears, to
   separate penalties and get stationary times.
-- Ingest more 2025 rounds (config entries only) and add cross-event views via DuckDB.
+- Add cross-event views via DuckDB. Races after 2025-05-10 stay out of training, so they remain
+  available as later test events.
 - Add a scheduled live smoke test (one public request) separate from the unit suite.
