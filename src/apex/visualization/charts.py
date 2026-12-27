@@ -102,6 +102,7 @@ def stint_timeline(stints: pd.DataFrame, drivers: pd.DataFrame) -> go.Figure:
                            f"<br>laps missing from data {s.missing_laps}<extra></extra>"))
         shown.add(name)
     fig.update_layout(barmode="overlay")
+    fig.update_yaxes(type="category")  # Plotly would read "#33" as the number 33
     return _layout(fig, "Stints (pit entry to pit entry)", y="").update_xaxes(title="Lap")
 
 

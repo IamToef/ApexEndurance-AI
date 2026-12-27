@@ -127,6 +127,7 @@ def test_stint_and_pit_tables_with_missing_out_lap():
     assert p.in_lap == 5 and p.returned_to_track and not p.out_lap_observed
     assert pd.isna(p.pit_loss_est_s) and pd.isna(p.driver_change) and pd.isna(p.back_to_back)
     fig = charts.stint_timeline(s, pd.DataFrame(columns=["car_number", "full_name", "slot"]))
+    assert fig.layout.yaxis.type == "category"  # else Plotly places "#33" at 33 on a number axis
     assert [(b.base[0], b.x[0]) for b in fig.data] == [(0, 5), (5, 5)]  # lap spans, no compression
 
 
